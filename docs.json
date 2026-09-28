@@ -47,6 +47,7 @@
             "pages": [
               "guides/custom-triggers",
               "guides/spa-integration",
+              "guides/api-integrations",
               "guides/troubleshooting"
             ]
           }

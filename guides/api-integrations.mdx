@@ -1,0 +1,150 @@
+---
+title: "API Integrations & User Auth"
+description: "Let the agent query your backend in real time, and pass the logged-in user's auth token through for per-user answers."
+---
+
+The agent can call your backend's read-only endpoints to answer questions with
+live data — order status, account balances, usage metrics — instead of relying
+only on your knowledge base.
+
+<Info>
+  SwiftAgent only ever executes **read-only `GET` endpoints** against your API.
+  Static API keys are Fernet-encrypted at rest, and internal endpoint paths are
+  never exposed to end-users in chat responses.
+</Info>
+
+## Configure the integration
+
+In the dashboard, go to **Settings → Integrations** and choose one of two setup
+methods.
+
+<CardGroup cols={2}>
+  <Card title="OpenAPI / Swagger auto-scrape" icon="file-code">
+    **Recommended.** Provide your OpenAPI 3.0 / Swagger URL or raw spec text.
+    SwiftAgent indexes every documented endpoint, its parameters, and method
+    types automatically. Best when your API already has OpenAPI docs or routes
+    change often.
+  </Card>
+  <Card title="Manual endpoint registration" icon="list-check">
+    Enter your API name, base URL, auth headers, and explicit endpoint
+    shortcuts by hand. Best for a small, stable set of read-only routes.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Write clear descriptions for every endpoint and query parameter. This is
+  what the agent uses to decide *which* route answers a given question — thin
+  or missing descriptions lead to it calling the wrong endpoint.
+</Tip>
+
+## Authentication modes
+
+Pick the mode that matches how your API identifies callers.
+
+| Mode | Use when | Configured as |
+| --- | --- | --- |
+| **Static server key** | Your API accepts a fixed master key/admin token | `Authorization: Bearer <KEY>` or `X-API-Key: <KEY>` in **Integrations → API Key** |
+| **Pass-through user auth token** | Endpoints must identify the specific logged-in end-user (e.g. `GET /orders`) | Forwards the end-user's JWT from the widget as `Authorization: Bearer <token>` or a custom header set in **Integrations → User Auth Header** |
+| **Hybrid** | Your API needs both a trusted-service key *and* the calling user's identity | Static key + pass-through token together |
+
+Static server key requires no widget changes. Pass-through and hybrid modes
+require your frontend to give the widget the end-user's token, below.
+
+## Pass the user's auth token from the widget
+
+On pages where the user is already authenticated, give the widget their JWT so
+it can be forwarded to your API.
+
+### Script tag
+
+<ParamField path="data-user-auth-token" type="string">
+  The logged-in user's JWT. Forwarded as the pass-through auth token on every
+  backend call the agent makes on their behalf.
+</ParamField>
+
+```html
+<script
+  src="https://widget.swiftagents.org/dist/widget-v1.js"
+  data-company-id="YOUR_COMPANY_ID"
+  data-user-auth-token="LOGGED_IN_USER_JWT_TOKEN">
+</script>
+```
+
+### Dynamic apps (React, Next.js, Vue, Angular)
+
+```js
+// Initialize with the user's auth token
+window.SwiftAgent.init({
+  companyId: "YOUR_COMPANY_ID",
+  userAuthToken: userJwtToken,
+  userEmail: currentUser.email, // optional — links chats across devices
+});
+
+// Update the token after login or refresh
+window.SwiftAgent.setAuthToken(newUserJwtToken);
+
+// Clear it on logout
+window.SwiftAgent.clearAuthToken();
+```
+
+<Warning>
+  Call `clearAuthToken()` on logout. A stale token left in place lets the
+  agent keep answering with that user's data in the same browser session.
+</Warning>
+
+## Chat endpoint
+
+The widget sends the token as `user_auth_token` in its chat request. You only
+need this if you're building a custom integration instead of the widget.
+
+```http
+POST /api/v1/chat/{company_id}/chat
+Content-Type: application/json
+```
+
+```json
+{
+  "session_id": "356c9176-922e-4d0e-a0ef-6be72ef5281b",
+  "message": "What is the status of my latest order?",
+  "user_email": "customer@example.com",
+  "user_auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+<ParamField path="session_id" type="string" required>
+  Persists the conversation. Reuse the same value across turns.
+</ParamField>
+
+<ParamField path="message" type="string" required>
+  The end-user's message text.
+</ParamField>
+
+<ParamField path="user_email" type="string">
+  Optional. Links chat history across devices.
+</ParamField>
+
+<ParamField path="user_auth_token" type="string">
+  Required only when your registered endpoints use pass-through or hybrid
+  auth (above). Omitting it when your API requires it causes your API — not
+  SwiftAgent — to reject the call with a 401.
+</ParamField>
+
+## How it fits together
+
+1. The user asks a question in the widget.
+2. The widget sends `user_auth_token` with the chat request.
+3. The agent selects the matching registered route.
+4. SwiftAgent calls your API with `Authorization: Bearer <user_auth_token>`.
+5. Your API verifies the JWT and returns data for that user.
+6. The agent answers using that data.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Script attributes" icon="code" href="/configuration/attributes">
+    All other `data-*` attributes the widget reads at mount.
+  </Card>
+  <Card title="SPA & framework integration" icon="window" href="/guides/spa-integration">
+    Mounting patterns for React, Vue, and Next.js apps.
+  </Card>
+</CardGroup>
