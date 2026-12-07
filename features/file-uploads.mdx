@@ -57,3 +57,7 @@ widget; no host-page code is required.
 
 Image attachments render as thumbnails in the conversation and open in a
 full-screen lightbox on click. PDF attachments appear as a labeled file chip.
+
+## Attachments from your page
+
+Host inputs can pass selected `File` objects through [`send()`](/api/send), or use a connected [inline form](/guides/inline-input). The same limits and upload pipeline apply. Temporary upload URLs can expire; the widget does not yet offer an expired-attachment renewal flow.

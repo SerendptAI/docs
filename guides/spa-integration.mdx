@@ -118,11 +118,13 @@ declare global {
       mount: (companyId: string, options?: {
         baseUrl?: string;
         apiKey?: string;
-        mode?: "widget" | "button";
+        mode?: "widget" | "button" | "input";
+        inputForm?: string;
         trigger?: string;
       }) => void;
       unmount: () => void;
-      open: () => void;
+      open: (payload?: { message?: string; files?: File[] }) => void | Promise<void>;
+      send: (payload: { message?: string; files?: File[] }) => Promise<void>;
       close: () => void;
       toggle: () => void;
       readonly isLoaded: boolean;
@@ -132,3 +134,7 @@ declare global {
 
 export {};
 ```
+
+## Controlled input entry points
+
+For a React hero input, mount once in `input` mode and await `send({ message, files })`. Preserve the draft on failure and unmount when leaving the owning layout. See [Inline input integration](/guides/inline-input).

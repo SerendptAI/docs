@@ -1,0 +1,31 @@
+---
+title: "Inline input integration"
+description: "Launch the assistant with a message and optional attachments from your page."
+---
+
+Keep your page's styling and connect its form to the shared assistant. Use a message field named `message`, an optional file input, and a submit button.
+
+```html
+<form id="ask-assistant">
+  <label for="question">Ask our assistant</label>
+  <input id="question" name="message" placeholder="How can we help?" />
+  <label for="attachments">Attach files</label>
+  <input id="attachments" type="file" multiple
+    accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" />
+  <button type="submit">Send</button>
+  <p data-swift-error role="alert"></p>
+</form>
+<script src="https://widget.swiftagents.org/dist/widget-ui.js"
+  data-company-id="YOUR_COMPANY_ID" data-api-key="YOUR_PUBLIC_API_KEY"
+  data-mode="input" data-input-form="#ask-assistant" defer></script>
+```
+
+The delegated submit listener supports forms rendered after the script loads. It prevents duplicate submissions while sending, sets `aria-busy`, and clears fields only after successful handoff. Failed submissions keep the draft. Use `[data-swift-error]` to display errors, or listen for bubbling `swiftagent:error` and `swiftagent:sent` events on the form.
+
+Visitors can send text, files, or both. Uploads support up to five JPEG, PNG, GIF, WebP, or PDF files, each up to 10 MB.
+
+## React and other controlled forms
+
+Use [`send()`](/api/send) for controlled inputs instead of `data-input-form`. Load the script, mount once with `mode: "input"`, then await `send({ message, files })` from your submit handler. Clear your state only after it resolves. Show a pending state and preserve the draft if it rejects.
+
+Closing the assistant preserves the conversation. It does not end the chat. See [Chat experience](/features/chat).

@@ -25,9 +25,9 @@ once at auto-mount, so changing an attribute means reloading the page.
   self-host `widget-ui.js` on a different domain than the API.
 </ParamField>
 
-<ParamField path="data-mode" type="'widget' | 'button'" default="widget">
+<ParamField path="data-mode" type="'widget' | 'button' | 'input'" default="widget">
   Controls how the chat is opened. `widget` shows the floating launcher;
-  `button` hides it and waits for a host-page trigger. See
+  `button` and `input` hide it and use your own controls. See
   [Display modes](/configuration/display-modes).
 </ParamField>
 
@@ -35,6 +35,14 @@ once at auto-mount, so changing an attribute means reloading the page.
   A CSS selector for host-page elements that open the chat when clicked. Uses a
   delegated listener, so elements added later (e.g. SPA-rendered buttons) still
   work. Typically paired with `data-mode="button"`.
+</ParamField>
+
+<ParamField path="data-input-form" type="string (CSS selector)">
+  Connect a host form to the assistant. Use `name="message"` and an optional file input. See [Inline input integration](/guides/inline-input).
+</ParamField>
+
+<ParamField path="data-user-auth-token" type="string">
+  Optional signed-in visitor token. For refreshing tokens, use the JavaScript token provider through `mount()` instead.
 </ParamField>
 
 ## Full example

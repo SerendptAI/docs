@@ -50,18 +50,17 @@ to that agent's name and photo; the visitor never leaves the chat.
   avoids unnecessary connections and reconnect storms.
 </Info>
 
-## Conversation persistence
+## Fullscreen conversations and history
 
-The full conversation (and its server session) is saved to `localStorage` per
-company. A page reload keeps the thread intact, and reopening the widget restores
-messages fully rendered instead of replaying the typing animation.
+Every entry point opens the same fullscreen experience. Desktop shows conversation history beside the chat; mobile opens history from the header. History rows show titles grouped by **Today**, **Yesterday**, month and day, or month, day and year for older years.
+
+**New thread** starts another conversation. Closing preserves the active thread. **End chat** asks for confirmation before ending it and making it read-only.
+
+The active conversation and its messages are cached in `sessionStorage` per company. A visitor identifier is stored in `localStorage`, when available, and authorizes server-backed history for that browser. This does not provide cross-device identity. Reloading restores cached messages without replaying their animation.
 
 ## Suggested prompts
 
-In widget mode, rotating **prompt bubbles** appear above the launcher to invite
-visitors in (for example, "What's the pricing like?"). These are configured in
-your dashboard and can be turned off entirely. Clicking a bubble opens the chat and
-sends that question immediately.
+Configured suggested questions appear as cards above the composer before the conversation starts. Selecting one sends that question. Full Markdown replies, including paragraphs and lists, remain together in one reply bubble.
 
 ## First-open loading
 

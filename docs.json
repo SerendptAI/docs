@@ -46,6 +46,7 @@
             "group": "Guides",
             "pages": [
               "guides/custom-triggers",
+              "guides/inline-input",
               "guides/spa-integration",
               "guides/api-integrations",
               "guides/troubleshooting"
@@ -82,7 +83,8 @@
             "pages": [
               "api/overview",
               "api/mount",
-              "api/open-close-toggle"
+              "api/open-close-toggle",
+              "api/send"
             ]
           }
         ]

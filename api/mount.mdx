@@ -37,8 +37,8 @@ window.SwiftAgentWidget.mount("YOUR_COMPANY_ID", {
   and upload requests. Equivalent to `data-api-key`.
 </ParamField>
 
-<ParamField path="options.mode" type="'widget' | 'button'" default="widget">
-  Display mode. `widget` shows the floating launcher; `button` hides it. Equivalent
+<ParamField path="options.mode" type="'widget' | 'button' | 'input'" default="widget">
+  Display mode. `widget` shows the floating launcher; `button` and `input` hide it. Equivalent
   to `data-mode`.
 </ParamField>
 
@@ -48,9 +48,15 @@ window.SwiftAgentWidget.mount("YOUR_COMPANY_ID", {
 </ParamField>
 
 <Note>
-  `mount()` options map one-to-one to the `data-*` attributes. Use the attributes
+  Most `mount()` options map to `data-*` attributes. Token provider functions are available only through JavaScript. Use the attributes
   for auto-mount, or `mount()` when you need to mount from code.
 </Note>
+
+## Input forms and signed-in visitors
+
+`options.inputForm` accepts the CSS selector of a host message form. It maps to `data-input-form`; see [Inline input integration](/guides/inline-input).
+
+`options.userAuthToken` accepts a token, `null`, or a function returning a token (including a promise). In signed-in apps, supply a function that retrieves a fresh token when needed. Do not capture an expired token at mount time or publish private credentials in examples.
 
 ## Prevent auto-mount, then mount manually
 
@@ -74,7 +80,7 @@ auto-mount, then call `mount()` when ready:
 ## `unmount()`
 
 Removes the widget from the page: unmounts the React tree, deletes the host
-element, removes injected font styles, and detaches any `trigger` listener.
+element, removes injected font styles, and detaches host trigger and input-form listeners.
 
 ```js
 window.SwiftAgentWidget.unmount();

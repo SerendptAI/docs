@@ -1,0 +1,24 @@
+---
+title: "send()"
+description: "Open the assistant and hand off an initial message or attachments."
+---
+
+```ts
+await window.SwiftAgentWidget.send({
+  message: "Can you help with this receipt?",
+  files: Array.from(fileInput.files ?? []),
+});
+```
+
+`send(payload)` returns `Promise<void>`. It opens the assistant, uploads selected files, and submits through the same chat engine as the built-in composer. The promise represents submission, not completion of the assistant's answer.
+
+| Payload | Type | Required |
+| --- | --- | --- |
+| `message` | `string` | No, when files are provided |
+| `files` | `File[]` | No, when text is provided |
+
+Mount an instance before calling `send()`. Calls made while the mounted React interface initializes are queued. Concurrent handoffs, ended conversations, invalid files, and failed submissions reject the promise. Do not automatically retry a rejected submission; let the visitor retry explicitly.
+
+`open(payload)` also submits a payload and returns the same promise. Use `open()` without a payload to open without sending.
+
+Only clear host form fields after successful submission. Retain them on errors and present a useful message to the visitor.
