@@ -29,3 +29,7 @@ Visitors can send text, files, or both. Uploads support up to five JPEG, PNG, GI
 Use [`send()`](/api/send) for controlled inputs instead of `data-input-form`. Load the script, mount once with `mode: "input"`, then await `send({ message, files })` from your submit handler. Clear your state only after it resolves. Show a pending state and preserve the draft if it rejects.
 
 Closing the assistant preserves the conversation. It does not end the chat. See [Chat experience](/features/chat).
+
+## Avoid duplicate host submissions
+
+When a submission reports an interrupted response or uncertain delivery, keep your draft and direct the visitor into the assistant. Disable resubmitting the unchanged attempt from your host form while recovery is needed. Use `open()` without a payload to inspect the conversation; do not call `send()` again automatically. The widget also rejects further host handoffs while its recovery notice is active. See [Recovery error codes](/api/send#recover-from-an-interrupted-response).

@@ -10,7 +10,7 @@ await window.SwiftAgentWidget.send({
 });
 ```
 
-`send(payload)` returns `Promise<void>`. It opens the assistant, uploads selected files, and submits through the same chat engine as the built-in composer. The promise represents submission, not completion of the assistant's answer.
+`send(payload)` returns `Promise<void>`. It opens the assistant, uploads selected files, and submits through the same chat engine as the built-in composer. The promise waits for uploads and the streamed response to finish. A rejected promise does not necessarily mean that your message failed to reach the server.
 
 | Payload | Type | Required |
 | --- | --- | --- |
@@ -22,3 +22,23 @@ Mount an instance before calling `send()`. Calls made while the mounted React in
 `open(payload)` also submits a payload and returns the same promise. Use `open()` without a payload to open without sending.
 
 Only clear host form fields after successful submission. Retain them on errors and present a useful message to the visitor.
+
+## Recover from an interrupted response
+
+Submission errors can expose a `code` property:
+
+| Code | Meaning | Host behavior |
+| --- | --- | --- |
+| `ASSISTANT_RESPONSE_INCOMPLETE` | The request was accepted but its response failed or was interrupted. | Keep the draft and open the assistant to inspect the attempt. |
+| `ASSISTANT_SUBMISSION_UNCERTAIN` | A request started, but delivery could not be confirmed. | Keep the draft; do not automatically resend. |
+| `ASSISTANT_RECOVERY_REQUIRED` | An earlier failed attempt needs attention in the assistant. | Open the assistant and use its recovery actions. |
+
+Other failures, such as invalid files or uploads, can occur before chat submission. Keep the draft available and explain the error.
+
+The assistant retains partial text and navigation, marks interrupted content, and shows a separate recovery notice. **Check saved reply** reads history without sending another message. A saved reply is restored when available. If there is no saved reply, you must confirm **Retry anyway** before another request is sent. The original request may still be running, so a retry can repeat actions.
+
+Uncertain retries reuse the original client message ID and uploaded attachments. If the backend saved its known failure reply, a confirmed retry starts a new attempt with a new ID; otherwise the backend would replay the saved failure. If history cannot be verified, nothing is resent. Recovery controls apply to the current mounted conversation; do not rely on them for cross-tab or cross-device deduplication.
+
+<Warning>
+  Frontend submission locks and history checks reduce duplicates. They cannot guarantee exactly-once processing while the backend lacks an atomic in-flight idempotency contract. The backend also needs to persist failures after partial output to guarantee identical restored history.
+</Warning>
